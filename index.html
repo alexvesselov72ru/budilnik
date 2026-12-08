@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Заявка на побудку</title>
+<style>
+  :root{
+    --bg:#0f1226; --card:#181c3a; --card2:#20254a; --text:#eef0ff; --muted:#9aa0c8;
+    --accent:#ffb84d; --accent2:#ff7a59; --ok:#5ad6a0; --danger:#ff6b81; --line:#2b3163;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#2a2f6b 0%,transparent 60%),var(--bg);color:var(--text);
+    padding:20px 16px 40px}
+  .wrap{max-width:520px;margin:0 auto}
+  h1{font-size:26px;margin:6px 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px;font-size:15px;line-height:1.4}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+  .label{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+  .days{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .day{background:var(--card2);border:2px solid transparent;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;
+    color:var(--text);font:inherit;position:relative}
+  .day b{display:block;font-size:15px}
+  .day span{font-size:12px;color:var(--muted)}
+  .day.sel{border-color:var(--accent);background:#2a2b4a}
+  .day.has::after{content:"✓";position:absolute;top:4px;right:8px;font-size:12px;color:var(--ok)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.4}
+  .hint i{color:var(--accent)}
+  input[type=time]{width:100%;font-size:34px;font-weight:600;text-align:center;padding:10px;border-radius:14px;
+    border:1px solid var(--line);background:var(--card2);color:var(--text);color-scheme:dark}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .lvl{border:2px solid transparent;border-radius:12px;padding:10px 0 8px;background:var(--card2);color:var(--text);
+    font:inherit;cursor:pointer;text-align:center}
+  .lvl b{display:block;font-size:20px}
+  .lvl span{font-size:18px}
+  .lvl.sel{border-color:#ffd84d}
+  @media (max-width:400px){ .card{padding:14px} .lvl b{font-size:17px} .lvl span{font-size:16px} .day b{font-size:13px} input[type=time]{font-size:28px} }
+  .lvl-desc{text-align:center;margin-top:10px;font-size:14px;min-height:20px}
+  .btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn-main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1b1300}
+  .btn-tg{background:#2aabee;color:#fff;margin-top:10px}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line);margin-top:10px}
+  .item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--card2);margin-bottom:8px}
+  .item .t{font-size:22px;font-weight:700;min-width:70px}
+  .item .d{flex:1;font-size:14px}
+  .item .d small{display:block;color:var(--muted);margin-top:2px}
+  .del{background:none;border:0;color:var(--danger);font-size:20px;cursor:pointer;padding:4px 8px}
+  .empty{color:var(--muted);text-align:center;padding:10px 0;font-size:14px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(100px);background:#2b3163;color:var(--text);
+    padding:12px 18px;border-radius:12px;transition:transform .25s;font-size:14px;z-index:9;max-width:90%;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="jsWarn" style="background:#ff6b81;color:#fff;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.4">
+    ⚠️ Страница открыта в режиме просмотра, и кнопки не работают.<br>
+    Открой файл в браузере: нажми на файл → <b>⋮</b> → <b>«Открыть в…»</b> → Chrome или Safari.
+  </div>
+  <h1>⏰ Заявка на побудку</h1>
+  <p class="sub">Выбери день, время и насколько важно встать вовремя. Потом отправь заявку будильщику в Telegram.</p>
+
+  <div class="card">
+    <p class="label">1. День</p>
+    <div class="days" id="days">
+      <button type="button" class="day sel" data-off="1"><b>Завтра</b><span>&nbsp;</span></button>
+      <button type="button" class="day" data-off="2"><b>Послезавтра</b><span>&nbsp;</span></button>
+      <button type="button" class="day" data-off="3"><b>Через 2 дня</b><span>&nbsp;</span></button>
+    </div>
+    <div class="hint">Можно заказать максимум на <b>3 дня</b> вперёд.<br>
+      <i>Нужно больше дней?</i> Лимит можно увеличить, если очень-очень сильно попросить разраба 🙏</div>
+  </div>
+
+  <div class="card">
+    <p class="label">2. Во сколько разбудить</p>
+    <input type="time" id="time" value="07:30">
+  </div>
+
+  <div class="card">
+    <p class="label">3. Насколько важно встать вовремя</p>
+    <div class="scale" id="scale">
+      <button type="button" class="lvl" data-n="1" style="--c:#5ad6a0"><b style="color:#5ad6a0">1</b><span>😴</span></button>
+      <button type="button" class="lvl" data-n="2" style="--c:#9be15d"><b style="color:#9be15d">2</b><span>🙂</span></button>
+      <button type="button" class="lvl sel" data-n="3" style="--c:#ffd84d"><b style="color:#ffd84d">3</b><span>😐</span></button>
+      <button type="button" class="lvl" data-n="4" style="--c:#ff9f43"><b style="color:#ff9f43">4</b><span>😬</span></button>
+      <button type="button" class="lvl" data-n="5" style="--c:#ff4d6d"><b style="color:#ff4d6d">5</b><span>🚨</span></button>
+    </div>
+    <div class="lvl-desc" id="lvlDesc"><span style="color:#ffd84d">😐 Важно, постарайся разбудить</span></div>
+    <noscript><p class="hint" style="color:#ff6b81">Браузер не запускает скрипты. Открой файл в Chrome или Safari.</p></noscript>
+  </div>
+
+  <button class="btn btn-main" id="save">Сохранить заявку</button>
+
+  <div class="card" style="margin-top:16px">
+    <p class="label">Мои заявки</p>
+    <div id="list"></div>
+    <button class="btn btn-tg" id="sendTg">📨 Отправить в Telegram</button>
+    <button class="btn btn-ghost" id="copy">Скопировать текстом</button>
+  </div>
+
+  <div class="foot">Заявки хранятся только на этом устройстве, пока не отправишь их.</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var MAX_DAYS = 3;
+var LEVELS = [
+  {n:1, e:"😴", c:"#5ad6a0", t:"Можно и проспать, не страшно"},
+  {n:2, e:"🙂", c:"#9be15d", t:"Желательно, но без паники"},
+  {n:3, e:"😐", c:"#ffd84d", t:"Важно, постарайся разбудить"},
+  {n:4, e:"😬", c:"#ff9f43", t:"Очень важно, звони до победного"},
+  {n:5, e:"🚨", c:"#ff4d6d", t:"Жизненно важно! Буди любой ценой"}
+];
+var WD = ["вс","пн","вт","ср","чт","пт","сб"];
+var MONTHS = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+var selDay = null, selLvl = 3, requests = {};
+
+window.onerror = function(msg){ var t=document.getElementById("toast"); if(t){ t.textContent="Ошибка: "+msg; t.className="toast show"; } };
+
+function $(id){ return document.getElementById(id); }
+function pad(n){ return (n<10?"0":"")+n; }
+function load(){ try{ return JSON.parse(localStorage.getItem("wakeRequests")||"{}")||{}; }catch(e){ return {}; } }
+function save(){ try{ localStorage.setItem("wakeRequests", JSON.stringify(requests)); }catch(e){} }
+function key(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function availableDays(){
+  var out=[], now=new Date();
+  for(var i=1;i<=MAX_DAYS;i++) out.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()+i));
+  return out;
+}
+function dayTitle(d,i){ return i===0?"Завтра":(i===1?"Послезавтра":WD[d.getDay()].toUpperCase()); }
+function fmtDate(k){ var a=k.split("-"); var d=new Date(+a[0],+a[1]-1,+a[2]); return WD[d.getDay()]+", "+(+a[2])+" "+MONTHS[+a[1]-1]; }
+function hasKey(o){ for(var k in o) if(o.hasOwnProperty(k)) return true; return false; }
+function sortedKeys(){ var a=[]; for(var k in requests) if(requests.hasOwnProperty(k)) a.push(k); return a.sort(); }
+
+function cleanup(){
+  var valid={}, days=availableDays();
+  for(var i=0;i<days.length;i++) valid[key(days[i])]=1;
+  for(var k in requests) if(requests.hasOwnProperty(k) && !valid[k]) delete requests[k];
+  save();
+}
+function pickDay(k){
+  selDay=k;
+  if(requests[k]){ $("time").value=requests[k].time; selLvl=requests[k].lvl; renderScale(); }
+  renderDays();
+}
+function renderDays(){
+  var box=$("days"); box.innerHTML="";
+  var days=availableDays();
+  for(var i=0;i<days.length;i++){
+    (function(d,i){
+      var k=key(d), b=document.createElement("button");
+      b.type="button";
+      b.className="day"+(k===selDay?" sel":"")+(requests[k]?" has":"");
+      b.innerHTML="<b>"+dayTitle(d,i)+"</b><span>"+d.getDate()+" "+MONTHS[d.getMonth()]+"</span>";
+      b.onclick=function(){ pickDay(k); };
+      box.appendChild(b);
+    })(days[i],i);
+  }
+}
+function renderScale(){
+  var btns=$("scale").getElementsByTagName("button");
+  for(var i=0;i<btns.length;i++){
+    var n=+btns[i].getAttribute("data-n");
+    btns[i].className="lvl"+(n===selLvl?" sel":"");
+    btns[i].style.borderColor = n===selLvl ? LEVELS[n-1].c : "transparent";
+  }
+  var L=LEVELS[selLvl-1];
+  $("lvlDesc").innerHTML="<span style='color:"+L.c+"'>"+L.e+" "+L.t+"</span>";
+}
+function renderList(){
+  var box=$("list"), keys=sortedKeys();
+  if(!keys.length){ box.innerHTML="<div class='empty'>Пока пусто — добавь первую заявку</div>"; return; }
+  box.innerHTML="";
+  for(var i=0;i<keys.length;i++){
+    (function(k){
+      var r=requests[k], L=LEVELS[r.lvl-1], row=document.createElement("div");
+      row.className="item";
+      row.innerHTML="<div class='t'>"+r.time+"</div><div class='d'>"+fmtDate(k)+
+        "<small style='color:"+L.c+"'>Важность "+r.lvl+"/5 "+L.e+"</small></div>";
+      var del=document.createElement("button"); del.type="button"; del.className="del"; del.innerHTML="✕";
+      del.onclick=function(){ delete requests[k]; save(); renderAll(); };
+      row.appendChild(del); box.appendChild(row);
+    })(keys[i]);
+  }
+}
+function renderAll(){ renderDays(); renderScale(); renderList(); }
+
+var toastTimer=null;
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.className="toast show"; clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.className="toast"; },2200); }
+
+function buildText(){
+  var keys=sortedKeys(), s="⏰ Заявка на побудку:\n";
+  for(var i=0;i<keys.length;i++){ var r=requests[keys[i]], L=LEVELS[r.lvl-1];
+    s+="\n• "+fmtDate(keys[i])+" — "+r.time+"\n   Важность: "+r.lvl+"/5 "+L.e+" ("+L.t.toLowerCase()+")"; }
+  return s;
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{ document.execCommand("copy"); toast("Скопировано — вставь в чат"); }catch(e){ toast("Не удалось скопировать"); }
+  document.body.removeChild(ta);
+}
+
+function copyQuiet(text){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text)["catch"](function(){}); return; }
+  }catch(e){}
+  var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+(function init(){
+  var w=$("jsWarn"); if(w) w.style.display="none";
+  var btns=$("scale").getElementsByTagName("button");
+  for(var i=0;i<btns.length;i++){
+    btns[i].onclick=function(){ selLvl=+this.getAttribute("data-n"); renderScale(); };
+  }
+  $("save").onclick=function(){
+    if(!selDay){ toast("Сначала выбери день"); return; }
+    var t=$("time").value;
+    if(!t){ toast("Укажи время"); return; }
+    requests[selDay]={time:t,lvl:selLvl}; save(); renderAll(); toast("Заявка сохранена ✓");
+  };
+  $("sendTg").onclick=function(){
+    if(!hasKey(requests)){ toast("Нет заявок для отправки"); return; }
+    var text=buildText(), enc=encodeURIComponent(text);
+    // 1) сразу копируем текст — запасной вариант, если Telegram не откроется
+    copyQuiet(text);
+    toast("Открываю Telegram… Текст уже скопирован");
+    // 2) пробуем открыть приложение Telegram напрямую
+    var left=false;
+    function onHide(){ if(document.hidden) left=true; }
+    document.addEventListener("visibilitychange", onHide);
+    window.location.href="tg://msg?text="+enc;
+    // 3) если через 1.5 с мы всё ещё на странице — открываем веб-ссылку Telegram
+    setTimeout(function(){
+      document.removeEventListener("visibilitychange", onHide);
+      if(!left){
+        var a=document.createElement("a");
+        a.href="https://t.me/share/url?url="+enc;
+        a.target="_blank"; a.rel="noopener";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ if(!document.hidden) toast("Если Telegram не открылся — текст скопирован, вставь его в чат вручную"); },1500);
+      }
+    },1500);
+  };
+  $("copy").onclick=function(){
+    if(!hasKey(requests)){ toast("Нет заявок"); return; }
+    var text=buildText();
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ toast("Скопировано — вставь в чат"); }, function(){ fallbackCopy(text); });
+    } else fallbackCopy(text);
+  };
+  requests=load(); cleanup();
+  selDay=key(availableDays()[0]);
+  if(requests[selDay]){ $("time").value=requests[selDay].time; selLvl=requests[selDay].lvl; }
+  renderAll();
+})();
+</script>
+</body>
+</html>
